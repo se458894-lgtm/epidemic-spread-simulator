@@ -1,234 +1,296 @@
 """
-Simulador de Contagio de Virus en una Poblacion
+Simulador Estocastico de Contagio de Virus en una Poblacion
 
-"""Verifica si hay un  archivo de historial antes, genera números al azar y obtiene la fecha y hora exacta del sistema para registrar cuándo se realizó cada simulación en el archivo de texto. """
+Referencias Python API y librerias externas:
+- os.path: https://docs.python.org/3/library/os.path.html
+- datetime: https://docs.python.org/3/library/datetime.html
+- random: https://docs.python.org/3/library/random.html
+- colorama (PyPI): https://pypi.org/project/colorama/
+"""
+
 import os
 import random
 from datetime import datetime
+from colorama import Fore, Style, init
+
+# Inicializa colorama para que los colores funcionen en cualquier terminal
+init(autoreset=True)
 
 
-# --- TEST CASE ---
+# --- CASOS DE PRUEBA (UNIT TESTING) ---
 def probar():
-    """Prueba unitaria para validar la logica de contagio."""
-    a = evaluar_contagio(1.0, 0.5)
-    b = evaluar_contagio(0.0, 0.5)
-    if a and not b:
-        print("[TEST] Pruebas de contagio: PASADAS")
+    """Prueba unitaria para validar la logica de contagio y calculos."""
+    caso_seguro = evaluar_contagio(1.0, 0.5)
+    caso_nulo = evaluar_contagio(0.0, 0.5)
+    caso_limite = evaluar_contagio(0.5, 0.5)
+
+    if caso_seguro and not caso_nulo and not caso_limite:
+        print(Fore.GREEN + "[TEST] Pruebas unitarias de contagio: PASADAS")
     else:
-        print("[TEST] Pruebas de contagio: ERROR")
+        print(Fore.RED + "[TEST] Pruebas unitarias de contagio: ERROR")
 
 
 # --- FUNCIONES DE LÓGICA Y VALIDACIÓN ---
-def evaluar_contagio(probabilidad, azar):
-    """Evalua condicion de contagio usando booleanos."""
-    if probabilidad > 0 and azar < probabilidad:
+def evaluar_contagio(probabilidad, numero_azar):
+    """Evalua condicion de contagio usando operadores logicos y relacionales."""
+    if probabilidad > 0 and numero_azar < probabilidad:
         return True
-    else:
-        return False
+    return False
 
 
-def validar(mensaje, minimo, maximo):
-    """Valida entrada de usuario dentro de un rango con un ciclo while."""
-    n = int(input(mensaje))
-    while n < minimo or n > maximo:
-        print("Numero fuera del rango.")
-        n = int(input(mensaje))
-    return n
+def validar_entero(mensaje, minimo, maximo):
+    """Valida entrada entera del usuario dentro de un rango con ciclo while."""
+    valor = int(input(mensaje))
+    while valor < minimo or valor > maximo:
+        print(Fore.YELLOW + f"Error: El valor debe estar entre {minimo} y {maximo}.")
+        valor = int(input(mensaje))
+    return valor
 
 
-def simular(lista, prob):
-    """Simula los contactos de un dia usando condicionales anidados y listas."""
-    nuevos = 0
-    total = len(lista)
-
-    for i in range(total):
-        if lista[i] == "I":
-            azar = random.random()
-            if azar < 0.5:
-                contacto = random.randint(0, total - 1)
-                if lista[contacto] == "S" and prob > 0:
-                    lista[contacto] = "I"
-                    nuevos += 1
-    return nuevos
+def validar_flotante(mensaje, minimo, maximo):
+    """Valida entrada decimal (como probabilidad) dentro de un rango."""
+    valor = float(input(mensaje))
+    while valor < minimo or valor > maximo:
+        print(Fore.YELLOW + f"Error: El valor debe estar entre {minimo} y {maximo}.")
+        valor = float(input(mensaje))
+    return valor
 
 
-def contar_estados(lista):
-    """Cuenta personas Susceptibles e Infectadas en la lista."""
-    s = 0
-    i = 0
-    for persona in lista:
-        if persona == "S":
-            s += 1
-        elif persona == "I":
-            i += 1
-    return s, i
+def simular_dia(poblacion_estados, prob_contagio, prob_contacto):
+    """
+    Simula las interacciones de un dia usando condicionales anidados y listas.
+    Retorna la cantidad de nuevos contagios ocurridos en el dia.
+    """
+    nuevos_contagios = 0
+    total_personas = len(poblacion_estados)
+
+    for indice in range(total_personas):
+        if poblacion_estados[indice] == "I":
+            azar_interaccion = random.random()
+            if azar_interaccion < prob_contacto:
+                indice_contacto = random.randint(0, total_personas - 1)
+                if poblacion_estados[indice_contacto] == "S":
+                    azar_transmision = random.random()
+                    if evaluar_contagio(prob_contagio, azar_transmision):
+                        poblacion_estados[indice_contacto] = "I"
+                        nuevos_contagios += 1
+
+    return nuevos_contagios
+
+
+def contar_estados(poblacion_estados):
+    """Cuenta personas Susceptibles ('S') e Infectadas ('I') en la poblacion."""
+    susceptibles = 0
+    infectados = 0
+    for estado_persona in poblacion_estados:
+        if estado_persona == "S":
+            susceptibles += 1
+        elif estado_persona == "I":
+            infectados += 1
+    return susceptibles, infectados
 
 
 # --- MANIPULACIÓN DE STRINGS ---
-def formatear_texto(texto):
-    """
-    Recibe una cadena, elimina espacios sobrantes y la convierte a mayusculas.
-    Demuestra: Manipulacion de Strings (.strip(), .upper()).
-    """
+def formatear_titulo(texto):
+    """Elimina espacios extra y convierte el texto a mayusculas."""
     return texto.strip().upper()
 
 
-def validar_respuesta_si_no(mensaje):
-    """
-    Valida la respuesta del usuario usando metodos de cadenas.
-    Demuestra: Strings (.lower(), .strip()).
-    """
-    resp = input(mensaje).strip().lower()
-    while resp not in ["s", "n"]:
-        print("Opcion invalida. Ingresa 's' o 'n'.")
-        resp = input(mensaje).strip().lower()
-    return resp
+def validar_opcion_menu(mensaje, opciones_validas):
+    """Valida que la opcion elegida por el usuario exista en la lista permitida."""
+    eleccion = input(mensaje).strip().lower()
+    while eleccion not in opciones_validas:
+        print(Fore.YELLOW + "Opcion invalida. Intenta nuevamente.")
+        eleccion = input(mensaje).strip().lower()
+    return eleccion
 
 
 # --- MANIPULACIÓN DE MATRICES (NESTED LISTS) ---
-def crear_matriz_poblacion(filas, columnas, infectados):
+def crear_cuadricula_poblacion(filas, columnas, infectados_iniciales):
     """
     Crea una matriz 2D (lista de listas) para representar la poblacion en cuadricula.
-    Demuestra: Uso de Matrices / Nested Lists.
     """
-    matriz = []
-    cont_infectados = 0
+    cuadricula_poblacion = []
+    contador_infectados = 0
 
-    for r in range(filas):
-        fila = []
-        for c in range(columnas):
-            if cont_infectados < infectados:
-                fila.append("I")
-                cont_infectados += 1
+    for _ in range(filas):
+        fila_actual = []
+        for _ in range(columnas):
+            if contador_infectados < infectados_iniciales:
+                fila_actual.append("I")
+                contador_infectados += 1
             else:
-                fila.append("S")
-        matriz.append(fila)
+                fila_actual.append("S")
+        cuadricula_poblacion.append(fila_actual)
 
-    return matriz
+    return cuadricula_poblacion
 
 
-def mostrar_matriz(matriz):
-    """
-    Imprime la matriz 2D en consola uniendo elementos con espacios.
-    Demuestra: Recorrido de Matrices y formateo de cadenas con .join().
-    """
+def mostrar_cuadricula(cuadricula_poblacion):
+    """Imprime la matriz 2D en consola usando colores y .join()."""
     print("\n--- REPRESENTACION MATRICIAL DE LA POBLACION ---")
-    for fila in matriz:
-        print(" ".join(fila))
+    for fila_actual in cuadricula_poblacion:
+        fila_coloreada = []
+        for celda in fila_actual:
+            if celda == "I":
+                fila_coloreada.append(Fore.RED + celda + Style.RESET_ALL)
+            else:
+                fila_coloreada.append(Fore.GREEN + celda + Style.RESET_ALL)
+        print(" ".join(fila_coloreada))
 
 
-# --- MANEJO DE ARCHIVOS (FILES) Y LIBRERIAS ---
-def guardar_historial(historial, poblacion):
+# --- MANEJO DE ARCHIVOS (FILES) ---
+def guardar_historial(historial_simulacion, total_poblacion, prob_contagio):
     """
     Guarda la matriz de historial de la simulacion en un archivo de texto.
-    Usa librerias datetime y os (Python API: https://docs.python.org/3/library/os.path.html).
     """
     fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     nombre_archivo = "reporte_simulacion.txt"
 
-    # Abrimos el archivo en modo 'a' (append) para agregar sin borrar lo anterior
     with open(nombre_archivo, "a", encoding="utf-8") as archivo:
         archivo.write(f"\n=== SIMULACION DEL {fecha_actual} ===\n")
-        archivo.write(f"Poblacion total: {poblacion}\n")
+        archivo.write(
+            f"Poblacion total: {total_poblacion} | Prob. Contagio: {prob_contagio}\n"
+        )
         archivo.write("Dia | Susceptibles | Infectados | % Infectado\n")
 
-        for registro in historial:
+        for registro in historial_simulacion:
             dia = registro[0]
-            s = registro[1]
-            i = registro[2]
-            # Operador aritmetico para calcular el porcentaje de contagio
-            porcentaje = (i / poblacion) * 100
+            susceptibles = registro[1]
+            infectados = registro[2]
+            porcentaje_infectado = (infectados / total_poblacion) * 100
             archivo.write(
-                f"{dia:02d}  | {s:02d}           | {i:02d}         | {porcentaje:.1f}%\n"
+                f"{dia:02d}  | {susceptibles:02d}           | "
+                f"{infectados:02d}         | {porcentaje_infectado:.1f}%\n"
             )
 
-    print(f"\n[ARCHIVO] Resultados guardados exitosamente en '{nombre_archivo}'.")
+    print(Fore.CYAN + f"\n[ARCHIVO] Guardado exitosamente en '{nombre_archivo}'.")
 
 
 def leer_historial():
-    """
-    Lee y muestra en pantalla las simulaciones previas guardadas en el archivo.
-    Demuestra: Lectura de archivos ('r') y verificacion de rutas con os.path.exists.
-    """
+    """Lee y muestra en pantalla las simulaciones previas guardadas."""
     nombre_archivo = "reporte_simulacion.txt"
 
-    # Verificamos con la libreria os si el archivo existe antes de abrirlo
     if os.path.exists(nombre_archivo):
         print("\n--- HISTORIAL GUARDADO EN ARCHIVO ---")
         with open(nombre_archivo, "r", encoding="utf-8") as archivo:
-            contenido = archivo.read()
-            print(contenido)
+            print(archivo.read())
     else:
-        print("\n[ARCHIVO] Aun no hay simulaciones previas guardadas.")
+        print(Fore.YELLOW + "\n[ARCHIVO] Aun no hay simulaciones previas guardadas.")
 
 
-# --- FLUJO PRINCIPAL ---
-def ejecutar_simulacion():
-    """Orquesta la configuracion, simulacion diaria, impresion y guardado."""
-    print("\n" + "=" * 40)
-    print(formatear_texto("    Configuracion de Simulacion    "))
-    print("=" * 40)
+# --- FLUJO PRINCIPAL Y MENÚ ---
+def ejecutar_simulacion(parametros):
+    """Ejecuta la simulacion completa usando el diccionario de parametros."""
+    print("\n" + "=" * 45)
+    print(formatear_titulo("    Ejecutando Simulacion de Contagio    "))
+    print("=" * 45)
 
-    poblacion = validar("Poblacion total (10-100): ", 10, 100)
-    infectados = validar(f"Infectados iniciales (1-{poblacion}): ", 1, poblacion)
-    dias = validar("Dias a simular (1-10): ", 1, 10)
+    total_poblacion = validar_entero("Poblacion total (10-100): ", 10, 100)
+    infectados_ini = validar_entero(
+        f"Infectados iniciales (1-{total_poblacion}): ", 1, total_poblacion
+    )
+    dias_simular = validar_entero("Dias a simular (1-15): ", 1, 15)
 
-    # 1. Uso de Lista Simple
-    lista = []
-    for _ in range(infectados):
-        lista.append("I")
-    for _ in range(poblacion - infectados):
-        lista.append("S")
+    # 1. Lista unidimensional con estados de la poblacion
+    poblacion_estados = ["I"] * infectados_ini + ["S"] * (
+        total_poblacion - infectados_ini
+    )
+    random.shuffle(poblacion_estados)
 
-    # 2. Uso de Matriz 2D (Visualizacion)
-    matriz_poblacion = crear_matriz_poblacion(5, poblacion // 5, infectados)
-    mostrar_matriz(matriz_poblacion)
+    # 2. Matriz 2D calculando filas y columnas dinamicamente
+    columnas = parametros["columnas_matriz"]
+    filas = total_poblacion // columnas
+    if total_poblacion % columnas != 0:
+        filas += 1
 
-    # 3. Matriz de Historial [[dia, susceptibles, infectados], ...]
-    historial = []
+    cuadricula = crear_cuadricula_poblacion(filas, columnas, infectados_ini)
+    mostrar_cuadricula(cuadricula)
 
-    print("\n--- AVANCE DE SIMULACION ---")
-    s, i = contar_estados(lista)
-    print(f"Dia 00 | Susceptibles: {s} | Infectados: {i}")
+    # 3. Matriz de historial [[dia, susceptibles, infectados], ...]
+    historial_simulacion = []
 
-    # Guardar estado inicial en la matriz de historial
-    historial.append([0, s, i])
+    print("\n--- AVANCE DIARIO DE SIMULACION ---")
+    susceptibles, infectados = contar_estados(poblacion_estados)
+    print(f"Dia 00 | Susceptibles: {susceptibles:02d} | Infectados: {infectados:02d}")
+    historial_simulacion.append([0, susceptibles, infectados])
 
-    for dia in range(1, dias + 1):
-        if i > 0 and s > 0:
-            simular(lista, 0.4)
-            s, i = contar_estados(lista)
-            print(f"Dia {dia:02d} | Susceptibles: {s} | Infectados: {i}")
+    for dia in range(1, dias_simular + 1):
+        if infectados > 0 and susceptibles > 0:
+            simular_dia(
+                poblacion_estados,
+                parametros["prob_contagio"],
+                parametros["prob_contacto"],
+            )
+            susceptibles, infectados = contar_estados(poblacion_estados)
+            print(
+                f"Dia {dia:02d} | Susceptibles: {susceptibles:02d} | "
+                f"Infectados: {infectados:02d}"
+            )
+            historial_simulacion.append([dia, susceptibles, infectados])
 
-            # Guardar reporte del dia en la matriz de historial
-            historial.append([dia, s, i])
-
-    # Mostrar reporte acumulado desde la matriz de historial
-    print("\n--- REPORTE FINAL DESDE MATRIZ DE HISTORIAL ---")
+    # Reporte final desde la matriz de historial
+    print("\n--- REPORTE FINAL DE LA SIMULACION ---")
     print("Dia | S  | I")
     print("-" * 15)
-    for registro in historial:
+    for registro in historial_simulacion:
         print(f"{registro[0]:02d}  | {registro[1]:02d} | {registro[2]:02d}")
 
-    # 4. Guardar resultados en archivo
-    guardar_historial(historial, poblacion)
+    guardar_historial(
+        historial_simulacion, total_poblacion, parametros["prob_contagio"]
+    )
+
+
+def configurar_parametros(parametros):
+    """Permite al usuario modificar las probabilidades y tamano de cuadricula."""
+    print("\n--- CONFIGURACION DE PARAMETROS ---")
+    parametros["prob_contagio"] = validar_flotante(
+        "Nueva probabilidad de contagio (0.1 a 1.0): ", 0.1, 1.0
+    )
+    parametros["prob_contacto"] = validar_flotante(
+        "Nueva probabilidad de contacto diario (0.1 a 1.0): ", 0.1, 1.0
+    )
+    parametros["columnas_matriz"] = validar_entero(
+        "Numero de columnas para la matriz visual (5 a 20): ", 5, 20
+    )
+    print(Fore.GREEN + "Parametros actualizados correctamente.")
+
+
+def menu_principal():
+    """Muestra el menu principal interactivo para controlar el programa."""
+    probar()
+
+    parametros_actuales = {
+        "prob_contagio": 0.4,
+        "prob_contacto": 0.5,
+        "columnas_matriz": 10,
+    }
+
+    opcion = ""
+    while opcion != "4":
+        print("\n" + "=" * 45)
+        print(formatear_titulo("   MENU PRINCIPAL - SIMULADOR VIRAL   "))
+        print("=" * 45)
+        print("1. Ejecutar nueva simulacion")
+        print(
+            f"2. Configurar parametros (Contagio: {parametros_actuales['prob_contagio']}, "
+            f"Contacto: {parametros_actuales['prob_contacto']}, "
+            f"Cols: {parametros_actuales['columnas_matriz']})"
+        )
+        print("3. Leer historial de simulaciones guardadas")
+        print("4. Salir")
+
+        opcion = validar_opcion_menu("Selecciona una opcion (1-4): ", ["1", "2", "3", "4"])
+
+        if opcion == "1":
+            ejecutar_simulacion(parametros_actuales)
+        elif opcion == "2":
+            configurar_parametros(parametros_actuales)
+        elif opcion == "3":
+            leer_historial()
+        elif opcion == "4":
+            print("\n" + formatear_titulo("Programa terminado. Hasta pronto."))
 
 
 if __name__ == "__main__":
-    # Ejecutar primero las pruebas
-    probar()
-
-    # Consultar historial guardado en archivo si el usuario lo desea
-    ver_previos = validar_respuesta_si_no(
-        "\n¿Deseas leer el historial guardado en archivo? (s/n): "
-    )
-    if ver_previos == "s":
-        leer_historial()
-
-    # Bucle principal
-    continuar = "s"
-    while continuar == "s":
-        ejecutar_simulacion()
-        continuar = validar_respuesta_si_no("\n¿Ejecutar otra simulacion? (s/n): ")
-
-    print("\n" + formatear_texto("Programa terminado. Gracias por usar el simulador."))
+    menu_principal()
