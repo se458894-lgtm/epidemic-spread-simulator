@@ -65,7 +65,12 @@ def validar_flotante(mensaje, minimo, maximo):
 def simular_dia(poblacion_estados, prob_contagio, prob_contacto):
     """
     Simula las interacciones de un dia usando condicionales anidados y listas.
-    Retorna la cantidad de nuevos contagios ocurridos en el dia.
+    Input: Lista de estados ('S'/'I'), probabilidad de contagio y de contacto.
+    Process:
+        1. Recorrer la lista buscando personas infectadas ('I').
+        2. Generar azar de contacto; si ocurre, elegir una persona aleatoria.
+        3. Si el contacto es 'S' y pasa evaluar_contagio(), cambiar a 'I' y contar.
+    Output: Entero con el total de nuevos contagios del dia.
     """
     nuevos_contagios = 0
     total_personas = len(poblacion_estados)
