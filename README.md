@@ -32,7 +32,7 @@ The project uses Python 3.x along with standard libraries and one external packa
 - colorama: An external library installed through pip, used to add colors to the terminal and make it easier to distinguish between susceptible and infected people, as well as system messages.
 
 How to Execute It (Terminal)
-1. Open your terminal (Terminal on macOS or CMD/PowerShell on Windows).
+1. Open your terminal
 2. Navigate to the project folder using the following command:
    cd path/to/epidemic-spread-simulator
 3. Install the external dependency using pip:
