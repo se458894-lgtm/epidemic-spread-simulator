@@ -25,7 +25,7 @@ How to Run in Terminal
 2. Run the program: python simulador_contagio.py (or python3 simulador_contagio.py on Mac)
 
 Technical Dependencies
-The project uses Python 3.x along with standard libraries and one external package:
+The project uses standard libraries and one external package:
 - random: Used to generate random contacts and determine whether the virus is transmitted.
 - datetime: Used to record the date and time of each simulation.
 - os: Used to check whether the file containing previous reports exists.
