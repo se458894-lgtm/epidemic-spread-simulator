@@ -23,3 +23,28 @@ At the end of the simulation, the program shows a daily summary table with the n
 How to Run in Terminal
 1. Install the required library: `pip install colorama` (or `pip3 install colorama` on Mac)
 2. Run the program: `python simulador_contagio.py` (or `python3 simulador_contagio.py` on Mac)
+
+Technical Dependencies
+The project uses Python 3.x along with standard libraries and one external package:
+- random: Used to generate random contacts and determine whether the virus is transmitted.
+- datetime: Used to record the date and time of each simulation.
+- os: Used to check whether the file containing previous reports exists.
+- colorama: An external library installed through pip, used to add colors to the terminal and make it easier to distinguish between susceptible and infected people, as well as system messages.
+
+How to Execute It (Terminal)
+1. Open your terminal (Terminal on macOS or CMD/PowerShell on Windows).
+2. Navigate to the project folder using the following command:
+   cd path/to/epidemic-spread-simulator
+3. Install the external dependency using pip:
+   pip install colorama
+   (On macOS, use: pip3 install colorama)
+4. Run the program:
+   python simulador_contagio.py
+   (On macOS, use: python3 simulador_contagio.py)
+
+How to Use It
+1. When the program starts, it runs the unit tests and displays the main menu (options 1 to 4).
+2. (Optional) Select option 2 to modify the contagion probability (0.1–1.0), contact probability (0.1–1.0), or visual matrix columns (5–20).
+3. Select option 1 to start a simulation, then enter the total population (10–100), initial infected (1 to population size), and days to simulate (1–15).
+4. Review the color-coded 2D grid, daily contagion progression, final summary table, and file confirmation message.
+5. Select option 3 to read past simulations stored in reporte_simulacion.txt, or option 4 to exit.
