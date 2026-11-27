@@ -48,3 +48,84 @@ How to Use It
 3. Select option 1 to start a simulation, then enter the total population (10–100), initial infected (1 to population size), and days to simulate (1–15).
 4. Review the color-coded 2D grid, daily contagion progression, final summary table, and file confirmation message.
 5. Select option 3 to read past simulations stored in reporte_simulacion.txt, or option 4 to exit.
+
+Example of Use
+
+[TEST] Pruebas unitarias de contagio: PASADAS
+
+=============================================
+MENU PRINCIPAL - SIMULADOR VIRAL
+=============================================
+1. Ejecutar nueva simulacion
+2. Configurar parametros (Contagio: 0.4, Contacto: 0.5, Cols: 10)
+3. Leer historial de simulaciones guardadas
+4. Salir
+Selecciona una opcion (1-4): 1
+
+=============================================
+EJECUTANDO SIMULACION DE CONTAGIO
+=============================================
+Poblacion total (10-100): 99
+Infectados iniciales (1-99): 3
+Dias a simular (1-15): 15
+
+--- REPRESENTACION MATRICIAL DE LA POBLACION ---
+I I I S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+S S S S S S S S S S
+
+--- AVANCE DIARIO DE SIMULACION ---
+Dia 00 | Susceptibles: 96 | Infectados: 03
+Dia 01 | Susceptibles: 96 | Infectados: 03
+Dia 02 | Susceptibles: 94 | Infectados: 05
+Dia 03 | Susceptibles: 94 | Infectados: 05
+Dia 04 | Susceptibles: 94 | Infectados: 05
+Dia 05 | Susceptibles: 93 | Infectados: 06
+Dia 06 | Susceptibles: 93 | Infectados: 06
+Dia 07 | Susceptibles: 92 | Infectados: 07
+Dia 08 | Susceptibles: 89 | Infectados: 10
+Dia 09 | Susceptibles: 88 | Infectados: 11
+Dia 10 | Susceptibles: 82 | Infectados: 17
+Dia 11 | Susceptibles: 81 | Infectados: 18
+Dia 12 | Susceptibles: 78 | Infectados: 21
+Dia 13 | Susceptibles: 76 | Infectados: 23
+Dia 14 | Susceptibles: 74 | Infectados: 25
+Dia 15 | Susceptibles: 71 | Infectados: 28
+
+--- REPORTE FINAL DE LA SIMULACION ---
+Dia | S  | I
+---------------
+00  | 96 | 03
+01  | 96 | 03
+02  | 94 | 05
+03  | 94 | 05
+04  | 94 | 05
+05  | 93 | 06
+06  | 93 | 06
+07  | 92 | 07
+08  | 89 | 10
+09  | 88 | 11
+10  | 82 | 17
+11  | 81 | 18
+12  | 78 | 21
+13  | 76 | 23
+14  | 74 | 25
+15  | 71 | 28
+
+[ARCHIVO] Guardado exitosamente en 'reporte_simulacion.txt'.
+
+=============================================
+MENU PRINCIPAL - SIMULADOR VIRAL
+=============================================
+1. Ejecutar nueva simulacion
+2. Configurar parametros (Contagio: 0.4, Contacto: 0.5, Cols: 10)
+3. Leer historial de simulaciones guardadas
+4. Salir
+Selecciona una opcion (1-4): 
