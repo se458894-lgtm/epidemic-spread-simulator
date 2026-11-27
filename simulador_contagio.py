@@ -160,6 +160,12 @@ def mostrar_cuadricula(cuadricula_poblacion):
 def guardar_historial(historial_simulacion, total_poblacion, prob_contagio):
     """
     Guarda la matriz de historial de la simulacion en un archivo de texto.
+    Input: Matriz historial_simulacion, total_poblacion y prob_contagio.
+    Process:
+        1. Obtener fecha/hora actual con datetime y abrir archivo en modo 'a'.
+        2. Escribir encabezado con parametros y recorrer cada registro diario.
+        3. Calcular porcentaje de infectados y escribir fila formateada.
+    Output: Archivo 'reporte_simulacion.txt' actualizado en disco.
     """
     fecha_actual = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     nombre_archivo = "reporte_simulacion.txt"
