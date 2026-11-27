@@ -1,5 +1,11 @@
 """
 Simulador Estocastico de Contagio de Virus en una Poblacion
+Autor: Sebastián Esquivel Feregrino - A01711290
+
+Descripcion general:
+Programa modular que simula la propagacion estocastica de un virus en una poblacion
+mediante un menu interactivo, parametros configurables, listas, matrices 2D,
+manipulacion de cadenas, persistencia en archivos de texto y pruebas unitarias.
 
 Referencias Python API y librerias externas:
 - os.path: https://docs.python.org/3/library/os.path.html
@@ -257,7 +263,12 @@ def configurar_parametros(parametros):
 
 
 def menu_principal():
-    """Muestra el menu principal interactivo para controlar el programa."""
+    """
+    Muestra el menu principal interactivo para controlar el programa.
+    Input: Opcion del menu ingresada por el usuario (1-4).
+    Process: Ejecuta pruebas iniciales y dirige el flujo mediante while True.
+    Output: Llama a la funcion seleccionada o finaliza la ejecucion.
+    """
     probar()
 
     parametros_actuales = {
@@ -266,8 +277,7 @@ def menu_principal():
         "columnas_matriz": 10,
     }
 
-    opcion = ""
-    while opcion != "4":
+    while True:
         print("\n" + "=" * 45)
         print(formatear_titulo("   MENU PRINCIPAL - SIMULADOR VIRAL   "))
         print("=" * 45)
@@ -290,6 +300,7 @@ def menu_principal():
             leer_historial()
         elif opcion == "4":
             print("\n" + formatear_titulo("Programa terminado. Hasta pronto."))
+            break
 
 
 if __name__ == "__main__":
