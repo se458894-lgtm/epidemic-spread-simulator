@@ -120,6 +120,12 @@ def validar_opcion_menu(mensaje, opciones_validas):
 def crear_cuadricula_poblacion(filas, columnas, infectados_iniciales):
     """
     Crea una matriz 2D (lista de listas) para representar la poblacion en cuadricula.
+    Input: Numero de filas, columnas y cantidad de infectados iniciales.
+    Process:
+        1. Crear matriz vacia y contador de infectados en 0.
+        2. Recorrer filas y columnas asignando 'I' hasta cubrir infectados_iniciales.
+        3. Rellenar celdas restantes con 'S' y agregar cada fila a la matriz.
+    Output: Matriz 2D de cadenas ('I' y 'S').
     """
     cuadricula_poblacion = []
     contador_infectados = 0
